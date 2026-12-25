@@ -9,13 +9,18 @@ from app.orders.router import router as orders
 from app.payments.router import router as payments
 from app.riders.router import router as riders
 from app.riders.service import sweeper
+from app.dispatch import service as dispatch 
 
 @asynccontextmanager
 async def lifespan(_):
     await db.connect()
-    task = asyncio.create_task(sweeper())
+    tasks = [asyncio.create_task(t) for t in (
+        sweeper(), dispatch.worker(),
+        dispatch.every(1, dispatch.expire),
+        dispatch.every(2, dispatch.reconcile))]
     yield
-    task.cancel()
+    for t in tasks:
+        t.cancel()
     await cache.r.aclose()
     await db.close()
 

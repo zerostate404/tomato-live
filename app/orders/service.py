@@ -2,6 +2,7 @@ import hashlib, json
 from decimal import Decimal
 from app.core.db import get_pool
 from app.core.errors import AppError
+from app.dispatch.queue import enqueue
 
 # (from, to): roles allowed
 RULES = {
@@ -87,4 +88,6 @@ async def change_status(order_id, to, user):
         row = await c.fetchrow(
             "UPDATE orders SET status=$2 WHERE id=$1 RETURNING *", order_id, to)
         await c.execute("INSERT INTO order_events(order_id,status) VALUES($1,$2)", order_id, to)
+    if to == "READY":
+        await enqueue(order_id)
     return view(row)
