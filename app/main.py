@@ -10,6 +10,7 @@ from app.payments.router import router as payments
 from app.riders.router import router as riders
 from app.riders.service import sweeper
 from app.dispatch import service as dispatch 
+from app.tracking.router import router as tracking 
 
 @asynccontextmanager
 async def lifespan(_):
@@ -27,7 +28,7 @@ async def lifespan(_):
 app = FastAPI(title="Tomato Live", lifespan=lifespan)
 errors.install(app)
 
-for router in (auth, orders, payments, riders):
+for router in (auth, orders, payments, riders, tracking):
     app.include_router(router)
 if settings.enable_eval:
     app.include_router(evals)

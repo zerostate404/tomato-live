@@ -23,3 +23,12 @@ F=$(curl -s $B/api/riders/$ID/offers -H "Authorization: Bearer $TK"); echo $F
 OF=$(echo "$F" | jq -r '.offers[0].offer_id')
 post /api/riders/$ID/offers/$OF/accept $TK ''; echo
 curl -s $B/api/orders/$O -H "Authorization: Bearer $CT" | jq '{status, rider_id}'
+
+echo "--- live tracking"
+( for i in 8 6 4 2 0; do sleep 2
+    post /api/riders/$ID/location $TK "{\"lat\":12.970$i,\"lng\":77.590$i}" >/dev/null
+  done
+  post /api/orders/$O/status $TK '{"status":"PICKED_UP"}' >/dev/null; sleep 3
+  post /api/orders/$O/status $TK '{"status":"DELIVERED"}' >/dev/null ) &
+curl -sN $B/api/orders/$O/track -H "Authorization: Bearer $CT"
+wait
