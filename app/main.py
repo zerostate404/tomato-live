@@ -11,10 +11,13 @@ from app.riders.router import router as riders
 from app.riders.service import sweeper
 from app.dispatch import service as dispatch 
 from app.tracking.router import router as tracking 
+from app.auth.router import seed_admin 
+from app.support.router import router as support 
 
 @asynccontextmanager
 async def lifespan(_):
     await db.connect()
+    await seed_admin()
     tasks = [asyncio.create_task(t) for t in (
         sweeper(), dispatch.worker(),
         dispatch.every(1, dispatch.expire),
@@ -28,7 +31,7 @@ async def lifespan(_):
 app = FastAPI(title="Tomato Live", lifespan=lifespan)
 errors.install(app)
 
-for router in (auth, orders, payments, riders, tracking):
+for router in (auth, orders, payments, riders, tracking, support):
     app.include_router(router)
 if settings.enable_eval:
     app.include_router(evals)

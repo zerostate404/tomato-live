@@ -48,3 +48,11 @@ async def login(r: Login):
     if not u or not bcrypt.checkpw(r.password.encode(), u["password_hash"].encode()):
         raise AppError(401, "unauthorized", "Wrong email or password")
     return {"id": str(u["id"]), "token": make_token(u["id"], u["role"])}
+
+async def seed_admin():
+    from app.core.config import settings
+    if settings.admin_email and settings.admin_password:
+        hashed = bcrypt.hashpw(settings.admin_password.encode(), bcrypt.gensalt()).decode()
+        await get_pool().execute(
+            """INSERT INTO users(role,email,password_hash) VALUES('admin',$1,$2)
+               ON CONFLICT (email) DO NOTHING""", settings.admin_email.lower(), hashed)
