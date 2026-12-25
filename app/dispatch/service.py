@@ -22,11 +22,13 @@ async def dispatch(order_id):
         skip = {str(x["rider_id"]) for x in await c.fetch(
             """SELECT rider_id FROM offers WHERE order_id=$1
                AND expires_at > now() - interval '2 minutes'""", order_id)}
-        for rider_id, _ in await nearest(o["lat"], o["lng"], limit=500):
-            if rider_id in skip:
-                continue
-            # atomic capacity check and reservation
-            if await c.fetchval(
+        near = [rid for rid, _ in await nearest(o["lat"], o["lng"], limit=500)
+                if rid not in skip]
+        free = {str(x["user_id"]) for x in await c.fetch(
+            "SELECT user_id FROM riders WHERE user_id = ANY($1::uuid[]) AND load<capacity",
+            near)}
+        for rider_id in near:
+            if rider_id in free and await c.fetchval(
                     """UPDATE riders SET load=load+1
                        WHERE user_id=$1 AND load<capacity RETURNING user_id""", rider_id):
                 await c.execute(
