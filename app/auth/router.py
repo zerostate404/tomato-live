@@ -5,6 +5,7 @@ from pydantic import BaseModel, Field, model_validator
 from app.core.db import get_pool
 from app.core.errors import AppError
 from app.core.security import make_token
+from app.core.ratelimit import limit
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -41,7 +42,7 @@ async def register(r: Register):
             await c.execute("INSERT INTO riders(user_id,capacity) VALUES($1,2)", uid)
     return {"id": str(uid), "token": make_token(uid, r.role)}
 
-@router.post("/login")
+@router.post("/login", dependencies=[limit("login", 10)])
 async def login(r: Login):
     u = await get_pool().fetchrow(
         "SELECT id,role,password_hash FROM users WHERE email=$1", r.email.lower())
