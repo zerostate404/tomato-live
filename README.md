@@ -26,10 +26,10 @@ bash scripts/smoke.sh              # one order end to end (needs jq)
 ## Test logins
 | Role | Email | Password |
 |---|---|---|
-| admin | FILL_IN | FILL_IN |
-| customer | customer@tomato.dev | FILL_IN |
-| restaurant | restaurant@tomato.dev | FILL_IN |
-| rider | rider@tomato.dev | FILL_IN |
+| admin | venuml.dev@gmail.com | !admin@tomato |
+| customer | customer@tomato.dev | TomatoCustomer2026! |
+| restaurant | restaurant@tomato.dev | 	TomatoRestaurant2026! |
+| rider | rider@tomato.dev | TomatoRider2026! |
 
 ## Tracking
 `GET /api/orders/{id}/track` (SSE). Send a Bearer header, or `?token=` from a
