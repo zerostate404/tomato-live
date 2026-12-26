@@ -26,7 +26,7 @@ bash scripts/smoke.sh              # one order end to end (needs jq)
 ## Test logins
 | Role | Email | Password |
 |---|---|---|
-| admin | venuml.dev@gmail.com | !admin@tomato |
+| admin | admin@tomato.dev | !admin@tomato |
 | customer | customer@tomato.dev | TomatoCustomer2026! |
 | restaurant | restaurant@tomato.dev | 	TomatoRestaurant2026! |
 | rider | rider@tomato.dev | TomatoRider2026! |
