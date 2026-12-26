@@ -13,6 +13,7 @@ from app.dispatch import service as dispatch
 from app.tracking.router import router as tracking 
 from app.auth.router import seed_admin 
 from app.support.router import router as support 
+from fastapi.responses import RedirectResponse
 
 @asynccontextmanager
 async def lifespan(_):
@@ -40,3 +41,7 @@ if settings.enable_eval:
 async def health():
     await db.get_pool().fetchval("SELECT 1")
     return {"ok": True}
+
+@app.get("/", include_in_schema=False)
+async def root():
+    return RedirectResponse("/docs")
